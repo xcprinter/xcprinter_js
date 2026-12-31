@@ -86,7 +86,16 @@ export default class PrintCommand {
     return data
   }
 
-  // 设置加热时间
+  // 硬件设置
+  setDevice(value) {
+    const config = []
+    
+
+    const data = [0x1f, 0x53]
+
+  }
+
+  // 设置加热时间（DP 私有协议）
   setTime(value) {
     const time = parseInt(value)
     const data = []
