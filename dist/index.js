@@ -7262,6 +7262,103 @@ var PrintCommand = class {
 		data.push(xor);
 		return data;
 	}
+	setDevice(value = {}) {
+		const params = {
+			bluetooth: [
+				1,
+				0,
+				1
+			],
+			cutter: [
+				2,
+				1,
+				1
+			],
+			heatingDots: [
+				4,
+				2,
+				1
+			],
+			heatOnTime: [
+				8,
+				3,
+				2
+			],
+			heatOffTime: [
+				16,
+				5,
+				2
+			],
+			paperNearEnd: [
+				32,
+				7,
+				1
+			],
+			usbType: [
+				64,
+				8,
+				1
+			],
+			buzzer: [
+				128,
+				9,
+				4
+			],
+			speed: [
+				256,
+				13,
+				1
+			],
+			cutterControl: [
+				1024,
+				15,
+				1
+			],
+			drawerPulse: [
+				2048,
+				16,
+				1
+			],
+			scale8x: [
+				4096,
+				17,
+				1
+			],
+			invertPrint: [
+				8192,
+				18,
+				1
+			],
+			jamDetect: [
+				16384,
+				19,
+				1
+			],
+			buttonDisable: [
+				32768,
+				20,
+				1
+			]
+		};
+		const config = new Array(20).fill(0);
+		let mask = 0;
+		for (const [key, val] of Object.entries(value)) {
+			if (val === void 0 || !params[key]) continue;
+			const [bit, index, size] = params[key];
+			mask |= bit;
+			const num = key === "cutterControl" && typeof val === "string" ? val.charCodeAt(0) : parseInt(val);
+			for (let i = 0; i < size; i++) config[index + i] = num >>> (size - 1 - i) * 8 & 255;
+		}
+		let xor = 0;
+		for (const byte of config) xor ^= byte;
+		const data = [31, 83];
+		data.push(mask >>> 24 & 255, mask >>> 16 & 255, mask >>> 8 & 255, mask & 255);
+		data.push(0, 0, 0, 0);
+		data.push(config.length);
+		data.push(...config);
+		data.push(xor);
+		return data;
+	}
 	setTime(value) {
 		const time = parseInt(value);
 		const data = [];
